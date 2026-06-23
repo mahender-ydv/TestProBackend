@@ -4,6 +4,7 @@ const UserModel = require("../Models/User");
 const ResultModel = require("../Models/TestResult");
 const transporter = require("../Utils/transporter");
 const sendOtpMail = require("../Utils/sendOtpMail");
+const cloudinary = require("../Utils/cloudinary");
 const otpStore = {};
 
 
@@ -244,6 +245,7 @@ const login = async (req, res) => {
       role: user.role,
       name: user.name,
       _id: user._id,
+      profilePic : user.profilePic
     });
   } catch (err) {
     res.status(500).json({
@@ -268,6 +270,52 @@ const updateProfile = async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: "Server error", success: false });
   }
+};
+
+const updateProfilePic = async (req, res)=>{
+  try {
+    const userId = req.user._id; 
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({
+        message: "Image required",
+      });
+    }
+    console.log("file is : ", req.file)
+    
+    const base64 = `data:${file.mimetype};base64,${file.buffer.toString(
+      "base64"
+    )}`;
+
+
+    const result = await cloudinary.uploader.upload(
+      base64,
+      {
+        folder: "profile-images",
+      }
+    );
+
+
+    const user = await UserModel.findByIdAndUpdate(
+      userId,
+      {
+        profilePic: result.secure_url,
+      },
+      { new: true }
+    );
+
+    res.status(200).json({
+      success: true,
+      imageUrl: result.secure_url,
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+ 
 };
 
 const changePassword = async (req, res) => {
@@ -330,4 +378,5 @@ module.exports = {
   resetPassword,
   deleteAccount,
   profile,
+  updateProfilePic,
 };
