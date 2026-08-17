@@ -15,7 +15,7 @@ const profile = async (req, res) => {
   } catch (error) {
     //res.status(500).json({ error: "Failed to fetch profile" });
 
-    res.status(500).json({error : "Failed to fetch profile"})
+    res.status(500).json({ error: "Failed to fetch profile" })
   }
 };
 
@@ -245,7 +245,7 @@ const login = async (req, res) => {
       role: user.role,
       name: user.name,
       _id: user._id,
-      profilePic : user.profilePic
+      profilePic: user.profilePic
     });
   } catch (err) {
     res.status(500).json({
@@ -272,9 +272,9 @@ const updateProfile = async (req, res) => {
   }
 };
 
-const updateProfilePic = async (req, res)=>{
+const updateProfilePic = async (req, res) => {
   try {
-    const userId = req.user._id; 
+    const userId = req.user._id;
     const file = req.file;
 
     if (!file) {
@@ -283,7 +283,7 @@ const updateProfilePic = async (req, res)=>{
       });
     }
     console.log("file is : ", req.file)
-    
+
     const base64 = `data:${file.mimetype};base64,${file.buffer.toString(
       "base64"
     )}`;
@@ -296,14 +296,23 @@ const updateProfilePic = async (req, res)=>{
       }
     );
 
-
     const user = await UserModel.findByIdAndUpdate(
       userId,
       {
-        profilePic: result.secure_url,
+        $set: {
+          profilePic: result.secure_url
+        }
       },
       { new: true }
     );
+
+    // const user = await UserModel.findByIdAndUpdate(
+    //   userId,
+    //   {
+    //     profilePic: result.secure_url,
+    //   },
+    //   { new: true }
+    // );
 
     res.status(200).json({
       success: true,
@@ -315,7 +324,7 @@ const updateProfilePic = async (req, res)=>{
       message: error.message,
     });
   }
- 
+
 };
 
 const changePassword = async (req, res) => {
