@@ -12,9 +12,15 @@ const FileRoutes = require("./Routes/FileRoutes")
 
 const PORT = process.env.PORT || 8000;
 
-app.use(
-  cors()
-);
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://test-pro-app.vercel.app"
+];
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true
+}));
 
 app.use(express.json());
 // app.use("/uploads", express.static("uploads"));
