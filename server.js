@@ -14,7 +14,7 @@ const PORT = process.env.PORT || 8000;
 
 const allowedOrigins = [
   "http://localhost:3000",
-  "https://test-pro-app.vercel.app"
+  "https://test-pro.vercel.app"
 ];
 
 app.use(cors({
